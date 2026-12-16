@@ -6,6 +6,7 @@ import { Logo } from '@/components/layout';
 import { profileSchema, type ProfileForm } from '../schemas';
 import { useUpdateProfile } from '../hooks';
 import { readPendingInvite } from '@/lib/pendingInvite';
+import { settled } from '@/lib/settled';
 
 export function OnboardingPage() {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export function OnboardingPage() {
   });
 
   const onSubmit = handleSubmit(async (v) => {
-    await update.mutateAsync({ first_name: v.first_name, last_name: v.last_name || null });
+    if (!(await settled(update.mutateAsync({ first_name: v.first_name, last_name: v.last_name || null }))).ok) return;
     navigate(readPendingInvite() ? '/invite' : '/app', { replace: true });
   });
 

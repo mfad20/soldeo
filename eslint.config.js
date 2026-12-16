@@ -17,6 +17,10 @@ export default tseslint.config(
       'no-restricted-imports': ['error', {
         patterns: [{ group: ['@/modules/*/*', '!@/modules/*/index', '!@/modules/*/routes'], message: 'Importer un module via son index public.' }],
       }],
+      'no-restricted-syntax': ['error', {
+        selector: "AwaitExpression > CallExpression[callee.property.name='mutateAsync']",
+        message: 'Envelopper dans settled() : sinon un refus du serveur devient une exception non interceptée.',
+      }],
     },
   },
 );

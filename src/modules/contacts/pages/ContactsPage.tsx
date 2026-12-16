@@ -5,6 +5,7 @@ import { BackLink, PhoneInput, SearchBox } from '@/components/shared';
 import { formatPhone, normalizeCiPhone } from '@/lib/phone';
 import type { Contact } from '@/types/database';
 import { useArchiveContact, useContacts, useSaveContact } from '../hooks';
+import { settled } from '@/lib/settled';
 
 function ContactDialog({ contact, open, onOpenChange }: { contact: Contact | null; open: boolean; onOpenChange: (o: boolean) => void }) {
   const save = useSaveContact();
@@ -21,7 +22,7 @@ function ContactDialog({ contact, open, onOpenChange }: { contact: Contact | nul
     if (phone.trim()) { const p = normalizeCiPhone(phone); if (p.ok) e164 = p.e164; else next.phone = p.error; }
     setErrors(next);
     if (Object.keys(next).length) return;
-    await save.mutateAsync({ ...(contact ? { id: contact.id } : {}), display_name: name.trim(), phone_e164: e164, note: note.trim() || null });
+    if (!(await settled(save.mutateAsync({ ...(contact ? { id: contact.id } : {}), display_name: name.trim(), phone_e164: e164, note: note.trim() || null }))).ok) return;
     onOpenChange(false);
   }
 

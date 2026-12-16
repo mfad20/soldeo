@@ -6,6 +6,7 @@ import { useIdempotencyKey } from '@/lib/idempotency';
 import { formatMoney, parseAmountInput } from '@/lib/money';
 import type { Debt, DebtBalance } from '@/types/database';
 import { useReplaceDebt } from '../hooks';
+import { settled } from '@/lib/settled';
 
 /** Correction du montant d'une dette déjà remboursée (D6) : l'ancienne est annulée, la nouvelle reprend les remboursements. */
 export function ReplaceAmountDialog({ debt, balance, open, onOpenChange }: { debt: Debt; balance: DebtBalance; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -22,7 +23,9 @@ export function ReplaceAmountDialog({ debt, balance, open, onOpenChange }: { deb
     if (!p.ok) { setFieldError(p.error); return; }
     if (p.value < balance.repaid_amount) { setFieldError(`Au moins ${formatMoney(balance.repaid_amount, debt.currency)} (déjà remboursé).`); return; }
     setFieldError(undefined);
-    const next = await replace.mutateAsync({ id: debt.id, version: debt.version, amount: p.value, reason, idempotencyKey: key });
+    const nextResult = await settled(replace.mutateAsync({ id: debt.id, version: debt.version, amount: p.value, reason, idempotencyKey: key }));
+    if (!nextResult.ok) return;
+    const next = nextResult.value;
     onOpenChange(false);
     navigate(`/app/dettes/${next.id}`, { replace: true });
   }

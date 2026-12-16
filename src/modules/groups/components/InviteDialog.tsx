@@ -4,6 +4,7 @@ import { Alert, Button, ErrorAlert, Modal } from '@/components/ui';
 import { formatDateTime } from '@/lib/dates';
 import type { GroupMember } from '@/types/database';
 import { useCreateInvitation } from '../hooks';
+import { settled } from '@/lib/settled';
 
 interface Props { open: boolean; onOpenChange: (o: boolean) => void; groupId: string; groupName: string; claimMember: GroupMember | null }
 
@@ -19,7 +20,9 @@ export function InviteDialog({ open, onOpenChange, groupId, groupName, claimMemb
   useEffect(() => { if (!open) { setLink(null); setCopied(false); create.reset(); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function generate() {
-    const inv = await create.mutateAsync({ groupId, claimMemberId: claimMember?.id ?? null });
+    const invResult = await settled(create.mutateAsync({ groupId, claimMemberId: claimMember?.id ?? null }));
+    if (!invResult.ok) return;
+    const inv = invResult.value;
     setLink({ url: `${window.location.origin}/invite/${inv.token}`, expires: inv.expires_at });
   }
   const message = link ? `Rejoins le groupe « ${groupName} » sur Soldeo pour suivre nos dépenses partagées : ${link.url}` : '';

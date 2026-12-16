@@ -12,6 +12,7 @@ import { PushToggle } from '@/modules/notifications';
 import { profileSchema, type ProfileForm } from '../schemas';
 import { useEntitlements, useMyProfile, usePreferences, useUpdatePreferences, useUpdateProfile } from '../hooks';
 import { confirmPhoneChange, deleteMyAccount, requestPhoneChange } from '../api';
+import { settled } from '@/lib/settled';
 
 function IdentityCard() {
   const { data: profile } = useMyProfile();
@@ -22,7 +23,7 @@ function IdentityCard() {
 
   const onSubmit = handleSubmit(async (v) => {
     setSaved(false);
-    await update.mutateAsync({ first_name: v.first_name, last_name: v.last_name || null });
+    if (!(await settled(update.mutateAsync({ first_name: v.first_name, last_name: v.last_name || null }))).ok) return;
     setSaved(true);
   });
 

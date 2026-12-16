@@ -34,9 +34,15 @@ const ctxFor = async (uid, phone) => {
   return ctx;
 };
 const consoleErrors = [];
+const expectedHttpErrors = new Set();
 const watch = (p) => {
-  p.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
-  p.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(`console: ${m.text()}`); });
+  p.on('pageerror', (e) => consoleErrors.push(`étape ${step} — exception non interceptée : ${e.message} ${JSON.stringify(e)}`));
+  p.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // Refus attendus du serveur (limite de l'offre gratuite) : la réponse 400 est voulue.
+    if (expectedHttpErrors.has(step) && /status of 400/.test(m.text())) return;
+    consoleErrors.push(`étape ${step} — console : ${m.text()}`);
+  });
   return p;
 };
 
@@ -162,6 +168,95 @@ try {
     await page.getByRole('button', { name: 'Simuler un succès' }).click();
     await page.waitForURL(/\/app\/premium\/retour/);
     await page.getByRole('heading', { name: 'Premium activé' }).waitFor({ timeout: 15000 });
+  });
+
+  await check('modification de la dépense (D6) : 12 000 FCFA, ancienne version annulée et liée', async () => {
+    const expId = psql(`select id from expenses where group_id = '${groupId}' and status = 'active'`);
+    await page.goto(`${BASE}/app/groupes/${groupId}`);
+    await page.getByRole('link', { name: 'Modifier Courses' }).click();
+    await page.waitForURL(/\/modifier$/);
+    const amount = page.getByLabel('Montant');
+    await amount.waitFor();
+    await page.waitForFunction(() => (document.querySelector('input[inputmode="numeric"]')?.value ?? '') !== '');
+    await amount.fill('12000');
+    await page.getByRole('button', { name: 'Enregistrer la modification' }).click();
+    await page.waitForURL(new RegExp(`/app/groupes/${groupId}(\\?|$)`));
+    const rows = psql(`select string_agg(status || ':' || amount, ',' order by created_at) from expenses where group_id = '${groupId}'`);
+    if (rows !== 'cancelled:10000,active:12000') throw new Error(`dépenses : ${rows}`);
+    const linked = psql(`select replaces_expense_id from expenses where group_id = '${groupId}' and status = 'active'`);
+    if (linked !== expId) throw new Error('nouvelle version non liée à l’ancienne');
+    const sum = psql(`select sum(net) from group_member_balances where group_id = '${groupId}'`);
+    if (sum !== '0') throw new Error(`somme des soldes : ${sum}`);
+  });
+
+  await check('l’administratrice enregistre le règlement de Paul (sans compte) : confirmé d’office', async () => {
+    await page.goto(`${BASE}/app/groupes/${groupId}?tab=soldes`);
+    await page.getByRole('button', { name: /Déclarer un règlement/ }).click();
+    const d = page.getByRole('dialog');
+    const paul = psql(`select id from group_members where group_id = '${groupId}' and display_name = 'Paul'`);
+    await d.getByLabel('Qui a payé ?').selectOption(paul);
+    await d.getByLabel('À qui ?').selectOption({ label: 'Awa (vous)' });
+    await d.getByLabel('Montant').fill('4000');
+    await d.getByRole('button', { name: 'Déclarer' }).click();
+    await d.waitFor({ state: 'detached' });
+    const st = psql(`select status from group_settlements where from_member_id = '${paul}'`);
+    if (st !== 'confirmed') throw new Error(`statut ${st}`);
+    const net = psql(`select net from group_member_balances where member_id = '${paul}'`);
+    if (net !== '0') throw new Error(`solde de Paul : ${net}`);
+  });
+
+  await check('correction du montant d’une dette remboursée (D6) : 20 000, remboursement reporté', async () => {
+    const debt = psql(`select id from debts where owner_id = '${awa}' and lifecycle_status = 'active'`);
+    await page.goto(`${BASE}/app/dettes/${debt}`);
+    await page.getByRole('button', { name: /Corriger le montant/ }).click();
+    const d = page.getByRole('dialog');
+    await d.getByLabel('Nouveau montant').fill('20000');
+    await d.getByLabel('Motif de la correction').fill('Montant mal saisi');
+    await d.getByRole('button', { name: 'Corriger' }).click();
+    await page.waitForURL((u) => !u.pathname.endsWith(debt));
+    const r = psql(`select b.remaining_amount || '/' || d.replaces_debt_id from debt_balances b join debts d on d.id = b.debt_id
+      where d.owner_id = '${awa}' and d.lifecycle_status = 'active'`);
+    if (r !== `15000/${debt}`) throw new Error(`nouvelle dette : ${r}`);
+  });
+
+  await check('export CSV des dettes (Premium) : BOM, séparateur « ; », contenu', async () => {
+    await page.goto(`${BASE}/app/dettes`);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'CSV' }).click()]);
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(await dl.path(), 'utf8');
+    if (!text.startsWith('\uFEFF')) throw new Error('BOM absent');
+    if (!text.includes(';') || !text.includes('Yao') || !text.includes('20000')) throw new Error(`CSV inattendu : ${text.slice(0, 200)}`);
+  });
+
+  await check('export PDF des dettes', async () => {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'PDF' }).click()]);
+    const { readFileSync } = await import('node:fs');
+    const buf = readFileSync(await dl.path());
+    if (buf.subarray(0, 5).toString() !== '%PDF-') throw new Error('fichier non PDF');
+  });
+
+  expectedHttpErrors.add(step + 1);
+  await check('offre gratuite : le 4e groupe actif de Koffi est refusé avec un lien vers le Premium', async () => {
+    for (const n of [1, 2]) {
+      psql(`select tests.as_user('${koffi}'); select create_group('Groupe ${n}', 'XOF', 'k-koffi-group-${n}', null);`);
+    }
+    const main = page; page = pageK;
+    try {
+      await pageK.goto(`${BASE}/app/groupes/nouveau`);
+      await pageK.getByLabel('Nom du groupe').fill('Un de trop');
+      await pageK.getByRole('button', { name: 'Créer le groupe' }).click();
+      await pageK.getByRole('alert').first().waitFor();
+      await pageK.getByRole('link', { name: /Découvrir le Premium/ }).waitFor();
+    } finally { page = main; }
+  });
+
+  await check('hors ligne : bandeau affiché, retour du réseau', async () => {
+    await page.goto(`${BASE}/app`);
+    await page.getByRole('heading', { level: 1 }).first().waitFor();
+    await page.context().setOffline(true);
+    await page.getByText('Vous êtes hors ligne').waitFor();
+    await page.context().setOffline(false);
+    await page.getByText('Vous êtes hors ligne').waitFor({ state: 'detached' });
   });
 
   for (const [path, title] of [['/app/historique', 'Historique'], ['/app/notifications', 'Notifications'],

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alert, Button, Card, ErrorAlert, Field, Input, LoadingBlock, PageHeader, Select, Textarea } from '@/components/ui';
@@ -13,6 +13,7 @@ import { useContacts } from '@/modules/contacts';
 import { useMyProfile } from '@/modules/profile';
 import { debtFormSchema, type DebtFormValues } from '../schemas';
 import { useCreateDebt, useDebt, useUpdateDebt } from '../hooks';
+import { settled } from '@/lib/settled';
 
 export function DebtFormPage() {
   const { id } = useParams();
@@ -26,7 +27,7 @@ export function DebtFormPage() {
   const update = useUpdateDebt();
   const mutation = editing ? update : create;
 
-  const { register, control, handleSubmit, watch, reset, setValue, formState: { errors } } = useForm<DebtFormValues>({
+  const { register, control, handleSubmit, reset, setValue, formState: { errors } } = useForm<DebtFormValues>({
     resolver: zodResolver(debtFormSchema),
     defaultValues: { direction: 'lent', amount: '', contactMode: 'new', occurredOn: todayIso(), dueOn: '', reason: '', comment: '' },
   });
@@ -42,29 +43,31 @@ export function DebtFormPage() {
 
   useEffect(() => { if (!editing && contacts?.length) setValue('contactMode', 'existing'); }, [contacts?.length, editing, setValue]);
 
-  const contactMode = watch('contactMode');
-  const direction = watch('direction');
+  const contactMode = useWatch({ control, name: 'contactMode' });
+  const direction = useWatch({ control, name: 'direction' });
   const amountLocked = editing && (existing?.balance.repaid_amount ?? 0) > 0;
   const currency = existing?.debt.currency ?? profile?.preferred_currency ?? 'XOF';
 
   const onSubmit = handleSubmit(async (v) => {
     const amount = (parseAmountInput(v.amount) as { ok: true; value: number }).value;
     if (editing && existing) {
-      await update.mutateAsync({
+      if (!(await settled(update.mutateAsync({
         id: existing.debt.id, version: existing.debt.version, contactId: v.contactId!, amount,
         reason: v.reason || null, comment: v.comment || null, dueOn: v.dueOn || null,
-      });
+      }))).ok) return;
       navigate(`/app/dettes/${existing.debt.id}`, { replace: true });
       return;
     }
     const phone = v.contactMode === 'new' && v.newContactPhone?.trim() ? normalizeCiPhone(v.newContactPhone) : null;
-    const debt = await create.mutateAsync({
-      direction: v.direction, amount, currency, occurredOn: v.occurredOn, dueOn: v.dueOn || null,
-      contactId: v.contactMode === 'existing' ? v.contactId ?? null : null,
+    const debtResult = await settled(create.mutateAsync({
+    direction: v.direction, amount, currency, occurredOn: v.occurredOn, dueOn: v.dueOn || null,
+    contactId: v.contactMode === 'existing' ? v.contactId ?? null : null,
       newContactName: v.contactMode === 'new' ? v.newContactName ?? null : null,
       newContactPhone: phone?.ok ? phone.e164 : null,
       reason: v.reason || null, comment: v.comment || null, idempotencyKey: key,
-    });
+    }));
+    if (!debtResult.ok) return;
+    const debt = debtResult.value;
     renewKey();
     navigate(`/app/dettes/${debt.id}`, { replace: true });
   });

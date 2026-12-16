@@ -28,7 +28,7 @@ supabase functions serve --env-file supabase/functions/.env
 ```
 
 Connexion avec 07 00 00 00 01 et le code 123456 (numéros de test de `config.toml`).
-`config.toml` n'a pas encore été validé par la CLI : corriger toute clé signalée au premier lancement.
+`config.toml` est lu sans avertissement par la CLI Supabase 3.6 ; la pile complète n'a pas encore été lancée (pas de Docker dans l'environnement de développement).
 
 ## Tests de la base sans Docker
 
@@ -44,4 +44,4 @@ POSTGREST=/chemin/postgrest DENO=deno npm run test:e2e
 ```
 
 `test:e2e` construit l'application, lance PostgREST, les Edge Functions et une passerelle locale, puis
-déroule un parcours de 20 étapes dans Chromium. Variable `E2E_SHOTS=dossier` pour garder les captures.
+déroule un parcours de 27 étapes dans Chromium (dont exports, modification de dépense, correction de dette, limite de l'offre gratuite, mode hors ligne). Variable `E2E_SHOTS=dossier` pour garder les captures.

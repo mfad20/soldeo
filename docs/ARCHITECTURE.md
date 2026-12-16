@@ -75,9 +75,9 @@ Statuts : **opérationnelle** (fonctionne et testée de bout en bout en local), 
 | Groupes, membres sans compte (D1), rôles, départ | Opérationnelle | pgTAP 04, e2e |
 | Invitations à usage unique, 7 jours (D7) | Opérationnelle | pgTAP 04, intégration (double acceptation), e2e |
 | Dépenses égales (D5) et personnalisées, modification par remplacement (D6) | Opérationnelle | pgTAP 05, propriétés, e2e |
-| Règlements avec confirmation (D3) et plafond (D4), suggestions | Opérationnelle | pgTAP 06, intégration, e2e |
-| Tableau de bord, historique (90 jours en gratuit), exports CSV/PDF (Premium) | Opérationnelle | pgTAP 07 (export réservé au Premium) et 08, unitaires CSV, e2e (écrans) ; génération du PDF non testée automatiquement |
-| Limites de l'offre gratuite (D10) | Opérationnelle | pgTAP 03 et 04, intégration (créations parallèles) |
+| Règlements avec confirmation (D3) et plafond (D4), suggestions, règlement saisi par l'administrateur pour un membre sans compte | Opérationnelle | pgTAP 06, intégration, e2e |
+| Tableau de bord, historique (90 jours en gratuit), exports CSV/PDF (Premium) | Opérationnelle | pgTAP 07 (export réservé au Premium) et 08, unitaires CSV et PDF, e2e (téléchargement CSV et PDF) |
+| Limites de l'offre gratuite (D10) | Opérationnelle | pgTAP 03 et 04, intégration (créations parallèles), e2e (4e groupe refusé) |
 | Notifications dans l'application, rappels d'échéance | Opérationnelle | pgTAP 08, e2e |
 | Suppression de compte | Opérationnelle | pgTAP 09, test Deno |
 | Paiement Premium | **Simulée** (prestataire fictif, refusé en production) | Tests Deno, e2e |

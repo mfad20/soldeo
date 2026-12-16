@@ -8,6 +8,7 @@ import { todayIso } from '@/lib/dates';
 import type { DebtBalance } from '@/types/database';
 import { repaymentSchema, type RepaymentValues } from '../schemas';
 import { useRecordRepayment } from '../hooks';
+import { settled } from '@/lib/settled';
 
 export function RepaymentDialog({ balance, open, onOpenChange }: { balance: DebtBalance; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [key, renewKey] = useIdempotencyKey();
@@ -22,7 +23,7 @@ export function RepaymentDialog({ balance, open, onOpenChange }: { balance: Debt
       setError('amount', { message: `Au plus ${formatMoney(balance.remaining_amount, balance.currency)} (restant dû).` });
       return;
     }
-    await record.mutateAsync({ debtId: balance.debt_id, amount, paidOn: v.paidOn, note: v.note || null, idempotencyKey: key });
+    if (!(await settled(record.mutateAsync({ debtId: balance.debt_id, amount, paidOn: v.paidOn, note: v.note || null, idempotencyKey: key }))).ok) return;
     renewKey();
     reset({ amount: '', paidOn: todayIso(), note: '' });
     onOpenChange(false);

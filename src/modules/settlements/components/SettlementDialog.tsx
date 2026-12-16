@@ -7,6 +7,7 @@ import { todayIso } from '@/lib/dates';
 import { toAppError } from '@/lib/errors';
 import type { GroupMember, MemberBalance } from '@/types/database';
 import { useRecordSettlement } from '../hooks';
+import { settled } from '@/lib/settled';
 
 interface Props {
   open: boolean; onOpenChange: (o: boolean) => void; groupId: string; currency: string;
@@ -28,7 +29,10 @@ export function SettlementDialog({ open, onOpenChange, groupId, currency, member
 
   useEffect(() => {
     if (!open) return;
-    setFrom(preset?.from ?? me.id); setTo(preset?.to ?? ''); setAmount(preset ? formatAmountTyping(String(preset.amount)) : '');
+    // Une seule personne à rembourser : on la présélectionne.
+    const creditors = balances.filter((b) => b.net > 0 && b.member_id !== me.id);
+    const soleCreditor = creditors.length === 1 ? creditors[0]!.member_id : '';
+    setFrom(preset?.from ?? me.id); setTo(preset?.to ?? soleCreditor); setAmount(preset ? formatAmountTyping(String(preset.amount)) : '');
     setDate(todayIso()); setNote(''); setFieldError(undefined); record.reset();
   }, [open, preset, me.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -45,7 +49,7 @@ export function SettlementDialog({ open, onOpenChange, groupId, currency, member
     if (!p.ok) { setFieldError(p.error); return; }
     if (p.value > max) { setFieldError(`Au plus ${formatMoney(max, currency)}.`); return; }
     setFieldError(undefined);
-    await record.mutateAsync({ groupId, from, to, amount: p.value, date, note: note.trim() || null, idempotencyKey: key, force });
+    if (!(await settled(record.mutateAsync({ groupId, from, to, amount: p.value, date, note: note.trim() || null, idempotencyKey: key, force }))).ok) return;
     renewKey();
     onOpenChange(false);
   }

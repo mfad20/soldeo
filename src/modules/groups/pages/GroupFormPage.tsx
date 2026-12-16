@@ -5,6 +5,7 @@ import { BackLink } from '@/components/shared';
 import { useIdempotencyKey } from '@/lib/idempotency';
 import { toAppError } from '@/lib/errors';
 import { useArchiveGroup, useCreateGroup, useGroup, useMyMembership, useUpdateGroup } from '../hooks';
+import { settled } from '@/lib/settled';
 
 export function GroupFormPage() {
   const { id } = useParams();
@@ -32,10 +33,12 @@ export function GroupFormPage() {
     if (!name.trim()) { setNameError('Le nom est obligatoire.'); return; }
     setNameError(undefined);
     if (editing && group) {
-      await update.mutateAsync({ id: group.id, name: name.trim(), description: description.trim() || null, currency: currency !== group.currency ? currency : null });
+      if (!(await settled(update.mutateAsync({ id: group.id, name: name.trim(), description: description.trim() || null, currency: currency !== group.currency ? currency : null }))).ok) return;
       navigate(`/app/groupes/${group.id}`, { replace: true });
     } else {
-      const g = await create.mutateAsync({ name: name.trim(), currency, description: description.trim() || null, idempotencyKey: key });
+      const gResult = await settled(create.mutateAsync({ name: name.trim(), currency, description: description.trim() || null, idempotencyKey: key }));
+      if (!gResult.ok) return;
+      const g = gResult.value;
       navigate(`/app/groupes/${g.id}?tab=membres`, { replace: true });
     }
   }
@@ -66,7 +69,7 @@ export function GroupFormPage() {
         <Card className="mt-4 max-w-xl space-y-2">
           <p className="text-sm text-muted">Archiver le groupe le rend lecture seule. Tous les soldes doivent être à zéro.</p>
           <ErrorAlert error={archive.error} />
-          <Button variant="secondary" loading={archive.isPending} onClick={async () => { await archive.mutateAsync(group.id); navigate(`/app/groupes/${group.id}`); }}>Archiver le groupe</Button>
+          <Button variant="secondary" loading={archive.isPending} onClick={async () => { if (!(await settled(archive.mutateAsync(group.id))).ok) return; navigate(`/app/groupes/${group.id}`); }}>Archiver le groupe</Button>
         </Card>
       )}
     </>

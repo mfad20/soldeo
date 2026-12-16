@@ -8,6 +8,7 @@ import { todayIso } from '@/lib/dates';
 import { useGroup, useMyMembership } from '@/modules/groups';
 import type { SplitMethod } from '@/types/database';
 import { useCategories, useCreateExpense, useExpense, useReplaceExpense } from '../hooks';
+import { settled } from '@/lib/settled';
 
 export function ExpenseFormPage() {
   const { groupId, expenseId } = useParams();
@@ -88,8 +89,10 @@ export function ExpenseFormPage() {
       participants: orderedParticipants.map((m) => m.id),
       customShares: customParsed.map((x) => ({ member_id: x.member_id, amount: x.value })),
     };
-    if (editing && existing) await replace.mutateAsync({ id: existing.id, version: existing.version, input });
-    else await create.mutateAsync({ groupId: groupId!, input });
+    const r = await settled(editing && existing
+      ? replace.mutateAsync({ id: existing.id, version: existing.version, input })
+      : create.mutateAsync({ groupId: groupId!, input }));
+    if (!r.ok) return;
     renewKey();
     navigate(`/app/groupes/${groupId}`, { replace: true });
   }

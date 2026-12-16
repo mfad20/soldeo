@@ -7,6 +7,7 @@ import type { ExpenseGroup, GroupMember, MemberBalance } from '@/types/database'
 import { useAddPlaceholder, useInvitations, useLeaveGroup, useRemoveMember, useRevokeInvitation, useSetMemberRole } from '../hooks';
 import { InviteDialog } from './InviteDialog';
 import { GroupExportButton } from './GroupExportButton';
+import { settled } from '@/lib/settled';
 
 interface Props { group: ExpenseGroup; members: GroupMember[]; balances: MemberBalance[]; me: GroupMember; isAdmin: boolean }
 
@@ -30,7 +31,7 @@ export function MembersPanel({ group, members, balances, me, isAdmin }: Props) {
   async function submitPlaceholder(e: React.FormEvent) {
     e.preventDefault();
     if (!placeholderName.trim()) return;
-    await addPlaceholder.mutateAsync({ groupId: group.id, name: placeholderName.trim() });
+    if (!(await settled(addPlaceholder.mutateAsync({ groupId: group.id, name: placeholderName.trim() }))).ok) return;
     setPlaceholderName(''); setPlaceholderOpen(false);
   }
 
@@ -114,7 +115,7 @@ export function MembersPanel({ group, members, balances, me, isAdmin }: Props) {
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setLeaveOpen(false)}>Rester</Button>
             <Button variant="danger" disabled={myNet !== 0} loading={leave.isPending}
-              onClick={async () => { await leave.mutateAsync(group.id); navigate('/app/groupes', { replace: true }); }}>Quitter</Button>
+              onClick={async () => { if (!(await settled(leave.mutateAsync(group.id))).ok) return; navigate('/app/groupes', { replace: true }); }}>Quitter</Button>
           </div>
         </div>
       </Modal>
