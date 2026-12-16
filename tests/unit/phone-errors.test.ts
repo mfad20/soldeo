@@ -34,4 +34,11 @@ describe('toAppError', () => {
     const codes = new Set(sql.match(/SOLDEO_[A-Z_]+/g));
     for (const code of codes) expect(KNOWN_ERROR_CODES).toContain(code);
   });
+  it('couvre chaque code renvoyé par les Edge Functions', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const files = readdirSync('supabase/functions', { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.ts') && !f.includes('tests'));
+    const src = files.map((f) => readFileSync(`supabase/functions/${f}`, 'utf8')).join('\n');
+    for (const code of new Set(src.match(/SOLDEO_[A-Z_]+/g))) expect(KNOWN_ERROR_CODES).toContain(code);
+  });
 });

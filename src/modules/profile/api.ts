@@ -1,4 +1,5 @@
 import { rpc, supabase } from '@/services/supabase/client';
+import { invokeFunction } from '@/services/supabase/functions';
 import type { Entitlements, NotificationPreferences, Profile } from '@/types/database';
 
 export async function fetchMyProfile(userId: string): Promise<Profile | null> {
@@ -35,8 +36,7 @@ export async function confirmPhoneChange(newPhoneE164: string, code: string) {
 }
 
 export async function deleteMyAccount() {
-  const { error } = await supabase.functions.invoke('account-delete', { body: { confirm: 'SUPPRIMER' } });
-  if (error) throw error;
+  await invokeFunction('account-delete', { confirm: 'SUPPRIMER' });
   await supabase.auth.signOut({ scope: 'local' });
 }
 

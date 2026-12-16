@@ -78,6 +78,14 @@ const MESSAGES: Record<string, string | ((detail: string) => string)> = {
   SOLDEO_PAYMENT_INVALID_TRANSITION: 'Ce paiement ne peut plus changer d’état.',
   SOLDEO_PAYMENT_NOT_SUCCEEDED: 'Le paiement n’est pas confirmé.',
   SOLDEO_AUDIT_IMMUTABLE: 'Action non autorisée.',
+  // Edge Functions
+  SOLDEO_PAYMENT_PROVIDER_UNAVAILABLE: 'Le paiement Mobile Money est momentanément indisponible. Réessayez plus tard.',
+  SOLDEO_INVALID_INPUT: 'Demande invalide : rechargez la page puis réessayez.',
+  SOLDEO_INVALID_JSON: 'Demande invalide : rechargez la page puis réessayez.',
+  SOLDEO_PAYLOAD_TOO_LARGE: 'Demande trop volumineuse.',
+  SOLDEO_METHOD_NOT_ALLOWED: 'Une erreur est survenue. Réessayez.',
+  SOLDEO_SERVER_MISCONFIGURED: 'Service momentanément indisponible. Réessayez plus tard.',
+  SOLDEO_INTERNAL: 'Une erreur est survenue. Réessayez.',
 };
 
 export class AppError extends Error {

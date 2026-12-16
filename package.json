@@ -17,7 +17,8 @@
     "test:db": "./scripts/db-test.sh",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "check:secrets": "node scripts/check-bundle-secrets.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run test:db && npm run test:integration && npm run build && npm run check:secrets"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run test:db && npm run test:integration && npm run build && npm run check:secrets",
+    "test:functions": "./scripts/test-functions.sh"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

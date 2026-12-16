@@ -1,0 +1,6 @@
+{
+  "nodeModulesDir": "none",
+  "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true },
+  "lint": { "rules": { "tags": ["recommended"] } },
+  "fmt": { "lineWidth": 120, "singleQuote": true }
+}
