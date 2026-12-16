@@ -15,7 +15,7 @@ export default tseslint.config(
       'react-hooks/set-state-in-effect': 'off',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       'no-restricted-imports': ['error', {
-        patterns: [{ group: ['@/modules/*/*', '!@/modules/*/index'], message: 'Importer un module via son index public.' }],
+        patterns: [{ group: ['@/modules/*/*', '!@/modules/*/index', '!@/modules/*/routes'], message: 'Importer un module via son index public.' }],
       }],
     },
   },

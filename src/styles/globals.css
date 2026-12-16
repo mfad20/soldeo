@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
+  input, select, textarea, button { font: inherit; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }

@@ -1,0 +1,36 @@
+/*
+ * Palette Soldeo. La palette 1.1 de la spécification n'a pas été fournie avec l'audit :
+ * ces valeurs sont une proposition, à remplacer ici seulement (voir DECISIONS.md, DT-07).
+ * Contrastes vérifiés AA sur fond clair pour le texte.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #e8f3ef;
+  --color-brand-100: #cfe6dd;
+  --color-brand-500: #16806b;
+  --color-brand-600: #0e6b59;
+  --color-brand-700: #0e5e4f;
+  --color-brand-900: #083b32;
+
+  --color-accent-500: #e8833a;
+  --color-accent-600: #c96a24;
+
+  --color-ink: #1b1f1d;
+  --color-muted: #5a6560;
+  --color-line: #e2e6e1;
+  --color-canvas: #f7f7f2;
+  --color-surface: #ffffff;
+
+  --color-positive: #157347;
+  --color-positive-bg: #e6f4ec;
+  --color-negative: #b42318;
+  --color-negative-bg: #fdecea;
+  --color-warning: #8a5a00;
+  --color-warning-bg: #fdf3d8;
+  --color-info: #1d4ed8;
+  --color-info-bg: #e8effd;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.06), 0 1px 3px rgb(16 24 20 / 0.08);
+}
