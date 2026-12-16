@@ -59,14 +59,14 @@ export function DashboardPage() {
             {data.debts_by_currency.map((d) => (
               <Card key={`lent-${d.currency}`}>
                 <p className="text-sm text-muted">On me doit ({d.currency})</p>
-                <MoneyAmount amount={d.lent_outstanding} currency={d.currency} tone="positive" className="text-2xl" />
+                <MoneyAmount amount={d.lent_outstanding} currency={d.currency} tone={d.lent_outstanding > 0 ? 'positive' : 'neutral'} className="text-2xl" />
                 <p className="mt-1 text-xs text-muted">{d.lent_count} prêt{d.lent_count > 1 ? 's' : ''} en cours</p>
               </Card>
             ))}
             {data.debts_by_currency.map((d) => (
               <Card key={`borrowed-${d.currency}`}>
                 <p className="text-sm text-muted">Je dois ({d.currency})</p>
-                <MoneyAmount amount={d.borrowed_outstanding} currency={d.currency} tone="negative" className="text-2xl" />
+                <MoneyAmount amount={d.borrowed_outstanding} currency={d.currency} tone={d.borrowed_outstanding > 0 ? 'negative' : 'neutral'} className="text-2xl" />
                 <p className="mt-1 text-xs text-muted">{d.borrowed_count} emprunt{d.borrowed_count > 1 ? 's' : ''} en cours{d.due_soon_count ? ` · ${d.due_soon_count} échéance(s) sous 7 jours` : ''}</p>
               </Card>
             ))}
