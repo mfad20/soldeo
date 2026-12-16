@@ -1,5 +1,7 @@
-/** Export PDF, chargé à la demande pour ne pas alourdir le premier affichage. */
-export async function downloadPdf(opts: { filename: string; title: string; subtitle?: string; headers: string[]; rows: (string | number)[][] }): Promise<void> {
+export interface PdfTable { title: string; subtitle?: string; headers: string[]; rows: (string | number)[][] }
+
+/** Construit le PDF (A4, paysage au-delà de 6 colonnes). Séparé du téléchargement pour être testable. */
+export async function buildPdf(opts: PdfTable) {
   const [{ jsPDF }, { autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const doc = new jsPDF({ orientation: opts.headers.length > 6 ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
   doc.setFontSize(16);
@@ -15,5 +17,10 @@ export async function downloadPdf(opts: { filename: string; title: string; subti
     styles: { fontSize: 9, cellPadding: 5 },
     headStyles: { fillColor: [14, 94, 79] },
   });
-  doc.save(opts.filename);
+  return doc;
+}
+
+/** Export PDF, chargé à la demande pour ne pas alourdir le premier affichage. */
+export async function downloadPdf(opts: PdfTable & { filename: string }): Promise<void> {
+  (await buildPdf(opts)).save(opts.filename);
 }

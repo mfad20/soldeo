@@ -1,5 +1,5 @@
-# Configuration Supabase locale (supabase start). Non validée par la CLI dans l'environnement
-# de développement initial : lancer `supabase start` une première fois et corriger si la CLI signale une clé.
+# Configuration Supabase locale (supabase start).
+# Lue sans erreur ni avertissement par la CLI Supabase 3.6 ; la pile Docker n'a pas été lancée.
 project_id = "soldeo"
 
 [api]
@@ -42,10 +42,10 @@ token_verifications = 30
 
 [auth.email]
 # Connexion par téléphone uniquement (décision de l'audit).
-enable_signup = false
+enabled = false
 
 [auth.sms]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 template = "Soldeo : votre code est {{ .Code }}"
 max_frequency = "60s"
@@ -56,7 +56,16 @@ max_frequency = "60s"
 2250700000002 = "123456"
 2250700000003 = "123456"
 
-# En préproduction/production, Auth appelle l'Edge Function send-sms-hook (fournisseur SMS en attente).
+# Local uniquement : sans fournisseur déclaré, la CLI désactive la connexion par téléphone.
+# Fournisseur factice : seuls les numéros de test ci-dessus fonctionnent, et ils n'envoient rien.
+[auth.sms.twilio]
+enabled = true
+account_sid = "local-non-utilise"
+message_service_sid = "local-non-utilise"
+auth_token = "local-non-utilise"
+
+# Préproduction/production : Auth appelle l'Edge Function send-sms-hook (fournisseur SMS en attente).
+# Se configure dans le tableau de bord Supabase (Authentication → Hooks), voir docs/SMS.md.
 [auth.hook.send_sms]
 enabled = false
 uri = "http://host.docker.internal:54321/functions/v1/send-sms-hook"
