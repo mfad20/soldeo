@@ -5,7 +5,7 @@ import type { GetUserId } from '../_shared/auth.ts';
 import { getProvider } from '../_shared/payments/registry.ts';
 import { ProviderUnavailableError } from '../_shared/payments/provider.ts';
 
-export interface Ctx { env: Env; sql: Sql; getUserId: GetUserId }
+export interface Ctx { env: Env; sql: Sql; getUserId: GetUserId; fetch?: typeof fetch }
 
 /** Route : /payments-webhook/{prestataire}. */
 export async function handler(req: Request, ctx: Ctx): Promise<Response> {
@@ -59,7 +59,7 @@ async function mockWebhook(req: Request, ctx: Ctx, cors: Record<string, string>)
  * pour que le prestataire ne réessaie pas indéfiniment ; la réconciliation rattrape les erreurs.
  */
 async function providerWebhook(name: string, req: Request, ctx: Ctx): Promise<Response> {
-  const provider = getProvider(ctx.env, name);
+  const provider = getProvider(ctx.env, name, ctx.fetch);
   const raw = await req.text();
   if (raw.length > 65_536) throw new HttpError(413, 'SOLDEO_PAYLOAD_TOO_LARGE');
   let notice;

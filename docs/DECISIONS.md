@@ -15,7 +15,7 @@ Toute décision sur la sécurité, les paiements ou les calculs est consignée i
 | D5 | Arrondi | FCFA restants attribués un par un, par date d'entrée puis identifiant du membre (10 000 / 3 = 3 334 + 3 333 + 3 333) | 0013 `compute_equal_split` |
 | D6 | Modifier une opération remboursée | Annulation + nouvelle opération liée, dans une transaction (`replace_debt`, `replace_expense`) | 0009, 0013 |
 | D7 | Lien d'invitation | Usage unique, 7 jours ; un lien par personne | 0011 |
-| D8 | Prestataire de paiement | CinetPay en premier ; adaptateur prévu, **non implémenté** faute d'accès (voir PAIEMENTS.md) | `supabase/functions/_shared/payments` |
+| D8 | Prestataire de paiement | **Modifiée par le porteur du projet (22/12/2026) : GeniusPay** à la place de CinetPay ; un seul adaptateur réel | `supabase/functions/_shared/payments/geniuspay.ts` |
 | D9 | Renouvellement | Périodes prépayées, pas de prélèvement ; `auto_renew = false` ; rappels J-7 et J-1 | 0017, 0018 `run_subscription_maintenance` |
 | D10 | Offre gratuite | 10 dettes actives, 3 groupes actifs, 90 jours d'historique, pas d'export ; valeurs en base | 0017 `subscription_plans.limits` |
 | D11 | Hébergement | Vercel : passer en offre Pro avant toute commercialisation (Hobby interdit l'usage commercial) | `vercel.json`, DEPLOIEMENT.md |
@@ -81,3 +81,9 @@ par `= + - @` est préfixée d'une apostrophe (injection de formules).
 **DT-15 — Ce qui n'est pas codé faute de documentation accessible.** La documentation de CinetPay
 n'était pas accessible depuis l'environnement de développement. Aucun endpoint de prestataire n'a été
 écrit de mémoire.
+
+**DT-16 — GeniusPay.** Choix du porteur du projet. Mode checkout hébergé (sans `payment_method`) : le
+client choisit Wave, Orange Money, MTN, Moov ou carte chez GeniusPay, et Soldeo ne traite aucune donnée
+de paiement. Notre référence `SLD…` passe dans `metadata` ; la référence GeniusPay `MTX-…` est enregistrée
+comme identifiant de transaction et sert seule à la vérification. Clés sandbox et live jamais mélangées
+(refus explicite). Voir PAIEMENTS.md.

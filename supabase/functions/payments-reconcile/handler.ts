@@ -4,7 +4,7 @@ import type { Sql } from '../_shared/db.ts';
 import { getProvider } from '../_shared/payments/registry.ts';
 import { ProviderUnavailableError } from '../_shared/payments/provider.ts';
 
-export interface Ctx { env: Env; sql: Sql }
+export interface Ctx { env: Env; sql: Sql; fetch?: typeof fetch }
 
 /** Appelée par pg_cron (en-tête x-cron-secret) : relit les paiements « en cours » chez le prestataire. */
 export async function handler(req: Request, ctx: Ctx): Promise<Response> {
@@ -17,7 +17,7 @@ export async function handler(req: Request, ctx: Ctx): Promise<Response> {
     for (const p of rows) {
       summary.checked++;
       try {
-        const provider = getProvider(ctx.env, p.provider);
+        const provider = getProvider(ctx.env, p.provider, ctx.fetch);
         const v = await provider.verifyPayment(p.internal_reference, p.provider_transaction_id);
         if (!v) { await ctx.sql`update billing.payments set last_checked_at = now() where id = ${p.id}`; continue; }
         const [r] = await ctx.sql`select billing.apply_payment_result(${p.id}::uuid, ${v.status}::billing.payment_status,

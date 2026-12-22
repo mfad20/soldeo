@@ -6,7 +6,7 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentSummary['status'], string> = {
 };
 
 export const PROVIDER_LABEL: Record<string, string> = {
-  mock: 'Paiement fictif (test)', cinetpay: 'CinetPay', wave: 'Wave', orange_money: 'Orange Money', mtn_momo: 'MTN MoMo',
+  mock: 'Paiement fictif (test)', geniuspay: 'GeniusPay', cinetpay: 'CinetPay', wave: 'Wave', orange_money: 'Orange Money', mtn_momo: 'MTN MoMo',
 };
 
 export function limitText(v: number | null, unit: string) {

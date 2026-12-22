@@ -10,6 +10,7 @@ const PATTERNS = [
   [/eyJhbGciOi[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]*cm9sZSI6InNlcnZpY2Vfcm9sZS/, 'JWT service_role'],
   [/SUPABASE_DB_URL|postgres(ql)?:\/\/[^"'\s]+@/i, 'chaîne de connexion PostgreSQL'],
   [/CINETPAY_(API_KEY|SECRET_KEY)|WAVE_(API_KEY|WEBHOOK_SECRET)|ORANGE_MONEY_(CLIENT_SECRET|MERCHANT_KEY)/, 'nom de secret de paiement'],
+  [/GENIUSPAY_(API_SECRET|WEBHOOK_SECRET)|\bsk_(live|sandbox)_[A-Za-z0-9]{6,}|\bwhsec_[A-Za-z0-9+/=]{8,}/, 'secret GeniusPay'],
   [/VAPID_PRIVATE_KEY|SMS_API_KEY|CRON_SECRET|SEND_SMS_HOOK_SECRET/, 'nom de secret serveur'],
   [/-----BEGIN (RSA |EC )?PRIVATE KEY-----/, 'clé privée'],
 ];

@@ -6,7 +6,7 @@ import type { GetUserId } from '../_shared/auth.ts';
 import { activeProviderName, getProvider } from '../_shared/payments/registry.ts';
 import { ProviderUnavailableError } from '../_shared/payments/provider.ts';
 
-export interface Ctx { env: Env; sql: Sql; getUserId: GetUserId }
+export interface Ctx { env: Env; sql: Sql; getUserId: GetUserId; fetch?: typeof fetch }
 
 /**
  * Démarre un paiement Premium. Le navigateur n'envoie que le plan et une clé d'idempotence :
@@ -23,7 +23,7 @@ export async function handler(req: Request, ctx: Ctx): Promise<Response> {
       throw new HttpError(400, 'SOLDEO_INVALID_INPUT');
     }
     const providerName = activeProviderName(ctx.env);
-    const provider = getProvider(ctx.env, providerName);
+    const provider = getProvider(ctx.env, providerName, ctx.fetch);
 
     const [pay] = await ctx.sql`
       select p.id, p.internal_reference, p.amount, p.currency, p.status, p.checkout_url, pl.name as plan_name

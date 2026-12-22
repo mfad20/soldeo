@@ -24,13 +24,14 @@ Dans le tableau de bord Supabase :
 
 ```bash
 supabase secrets set APP_ENV=staging APP_ORIGIN=https://<domaine> APP_ORIGINS=https://<domaine> \
-  PAYMENT_PROVIDER=mock CRON_SECRET=<aléatoire> SEND_SMS_HOOK_SECRET=<v1,whsec_…> \
+  PAYMENT_PROVIDER=geniuspay GENIUSPAY_API_KEY=<pk_sandbox_…> GENIUSPAY_API_SECRET=<sk_sandbox_…> \
+  GENIUSPAY_WEBHOOK_SECRET=<whsec_…> CRON_SECRET=<aléatoire> SEND_SMS_HOOK_SECRET=<v1,whsec_…> \
   VAPID_SUBJECT=mailto:<contact> VAPID_PUBLIC_KEY=<…> VAPID_PRIVATE_KEY=<…>
 supabase functions deploy payments-create payments-webhook payments-reconcile push-dispatch send-sms-hook account-delete
 ```
 
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` et `SUPABASE_DB_URL` sont fournis par Supabase.
-En production : `APP_ENV=production` et un `PAYMENT_PROVIDER` réel (le fictif y est refusé).
+En production : `APP_ENV=production` et les clés GeniusPay live (le fictif et les clés sandbox y sont refusés). Webhook GeniusPay : voir PAIEMENTS.md.
 Clés VAPID : `npx web-push generate-vapid-keys`.
 
 ## 3. Frontend (Vercel)

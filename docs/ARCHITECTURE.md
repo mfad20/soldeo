@@ -81,7 +81,7 @@ Statuts : **opérationnelle** (fonctionne et testée de bout en bout en local), 
 | Notifications dans l'application, rappels d'échéance | Opérationnelle | pgTAP 08, e2e |
 | Suppression de compte | Opérationnelle | pgTAP 09, test Deno |
 | Paiement Premium | **Simulée** (prestataire fictif, refusé en production) | Tests Deno, e2e |
-| Paiement CinetPay / Wave / Orange Money | **En attente d'accès** | Adaptateurs déclarés, aucun endpoint codé |
+| Paiement GeniusPay (Wave, Orange Money, MTN, Moov, carte) | **Codé, testé contre un faux serveur conforme à la documentation ; pas encore testé en sandbox** (clés sandbox nécessaires) | 11 tests Deno, dont 5 sur la vraie base |
 | Connexion par SMS | **En attente d'accès** (fournisseur SMS non choisi) ; codes de test en local | Test Deno du hook ; e2e avec jeton simulé |
 | Notifications web push | Code prêt, **non testé** contre un vrai service push | Test Deno avec envoi simulé |
 | CAPTCHA (Turnstile) | Optionnel, **non testé** (clé absente) | — |
