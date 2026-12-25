@@ -33,6 +33,7 @@ Installation complète (base locale, tests) : [docs/INSTALLATION.md](docs/INSTAL
 
 ## Documentation
 
+- **Reprise du projet : [docs/PASSATION.md](docs/PASSATION.md)**
 - [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS.md) · [Sécurité et RLS](docs/RLS.md)
 - [Paiements](docs/PAIEMENTS.md) · [SMS](docs/SMS.md) · [Déploiement](docs/DEPLOIEMENT.md)
 - [Guide utilisateur](docs/GUIDE_UTILISATEUR.md)

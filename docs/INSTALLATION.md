@@ -30,6 +30,11 @@ supabase functions serve --env-file supabase/functions/.env
 Connexion avec 07 00 00 00 01 et le code 123456 (numéros de test de `config.toml`).
 `config.toml` est lu sans avertissement par la CLI Supabase 3.6 ; la pile complète n'a pas encore été lancée (pas de Docker dans l'environnement de développement).
 
+## Préparer l'environnement en une commande (Linux)
+
+`./scripts/dev-env.sh` installe PostgreSQL 16 + pgTAP, Deno, PostgREST et la CLI Supabase (dans `.tools/`),
+lance PostgreSQL sur le port 54329 et affiche les variables à exporter.
+
 ## Tests de la base sans Docker
 
 Les scripts créent une base de test, appliquent une simulation des rôles Supabase
